@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="回収金管理表">
+    <title>回収金管理表</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            padding-bottom: 100px;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        h1 {
+            color: #667eea;
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .date-display {
+            color: #666;
+            font-size: 16px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+
+        .section-title::before {
+            content: '';
+            width: 4px;
+            height: 20px;
+            background: #667eea;
+            margin-right: 10px;
+            border-radius: 2px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        input[type="date"] {
+            width: 100%;
+            padding: 15px;
+            font-size: 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            transition: all 0.3s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .cast-entry {
+            background: #f8f9ff;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border: 2px solid #e0e0e0;
+        }
+
+        .cast-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .cast-number {
+            background: #667eea;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .remove-btn {
+            background: #ff4757;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+            font-weight: bold;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        .remove-btn:active {
+            transform: scale(0.95);
+            opacity: 0.8;
+        }
+
+        .cast-inputs {
+            display: grid;
+            gap: 10px;
+        }
+
+        .cast-input-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 18px;
+            font-size: 18px;
+            font-weight: bold;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 15px;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+            opacity: 0.8;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-success {
+            background: #2ecc71;
+            color: white;
+            box-shadow: 0 5px 15px rgba(46, 204, 113, 0.4);
+        }
+
+        .btn-copy {
+            background: #00d2ff;
+            color: white;
+            box-shadow: 0 5px 15px rgba(0, 210, 255, 0.4);
+            font-size: 20px;
+            padding: 20px;
+        }
+
+        .total-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 20px;
+        }
+
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .total-row:last-child {
+            margin-bottom: 0;
+            padding-top: 10px;
+            border-top: 2px solid rgba(255,255,255,0.3);
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #2ecc71;
+            color: white;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-weight: bold;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+            opacity: 0;
+            transition: opacity 0.3s;
+            z-index: 1000;
+        }
+
+        .toast.show {
+            opacity: 1;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 30px;
+            color: #999;
+        }
+
+        .small-input {
+            padding: 12px;
+            font-size: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 回収金管理表</h1>
+            <div class="date-display" id="dateDisplay"></div>
+        </div>
+
+        <div class="card">
+            <div class="input-group">
+                <label>📅 日付</label>
+                <input type="date" id="dateInput">
+            </div>
+
+            <div class="input-group">
+                <label>👤 担当者名</label>
+                <input type="text" id="managerName" placeholder="例: 山田太郎">
+            </div>
+
+            <div class="input-group">
+                <label>⏰ 勤務開始時刻</label>
+                <input type="time" id="startTime" class="small-input" oninput="calculateWorkHours()">
+            </div>
+
+            <div class="input-group">
+                <label>⏰ 勤務終了時刻</label>
+                <input type="time" id="endTime" class="small-input" oninput="calculateWorkHours()">
+            </div>
+
+            <div class="input-group" id="workHoursDisplay" style="display: none;">
+                <label>⏱️ 合計勤務時間</label>
+                <div style="background: #f0f0f0; padding: 15px; border-radius: 12px; font-size: 18px; font-weight: bold; color: #667eea; text-align: center;" id="workHoursText">
+                    0時間0分
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="section-title">💰 キャスト回収・支給</div>
+            
+            <div id="castList">
+                <div class="empty-state">
+                    キャストを追加してください
+                </div>
+            </div>
+
+            <button class="btn btn-success" onclick="addCast()">
+                ➕ キャスト追加
+            </button>
+
+            <div class="total-section" id="totalSection" style="display: none;">
+                <div class="total-row">
+                    <span>回収合計:</span>
+                    <span id="totalCollection">¥0</span>
+                </div>
+                <div class="total-row">
+                    <span>支給合計:</span>
+                    <span id="totalPayment">¥0</span>
+                </div>
+                <div class="total-row">
+                    <span>差額:</span>
+                    <span id="totalDifference">¥0</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="section-title">🚗 その他情報</div>
+            
+            <div class="input-group">
+                <label>走行距離 (km)</label>
+                <input type="number" id="distance" placeholder="例: 50" class="small-input">
+            </div>
+
+            <div class="section-title" style="margin-top: 20px;">💸 その他経費</div>
+            
+            <div id="expensesList">
+                <div class="empty-state">
+                    経費を追加してください
+                </div>
+            </div>
+
+            <button class="btn btn-success" onclick="addExpense()">
+                ➕ 経費追加
+            </button>
+
+            <div class="total-section" id="expensesTotalSection" style="display: none;">
+                <div class="total-row">
+                    <span>経費合計:</span>
+                    <span id="totalExpenses">¥0</span>
+                </div>
+            </div>
+        </div>
+
+        <button class="btn btn-copy" onclick="copyToClipboard()">
+            📋 LINEにコピー
+        </button>
+
+        <button class="btn btn-primary" onclick="saveData()">
+            💾 一時保存
+        </button>
+
+        <button class="btn btn-primary" onclick="loadData()" style="background: #9b59b6;">
+            📂 保存データを読込
+        </button>
+
+        <button class="btn" onclick="clearData()" style="background: #95a5a6;">
+            🗑️ データをクリア
+        </button>
+    </div>
+
+    <div class="toast" id="toast">コピーしました！</div>
+
+    <script>
+        let castCount = 0;
+        let expenseCount = 0;
+
+        // 日付の初期化
+        function initDate() {
+            const today = new Date();
+            const dateStr = today.toISOString().split('T')[0];
+            document.getElementById('dateInput').value = dateStr;
+            updateDateDisplay();
+        }
+
+        function updateDateDisplay() {
+            const dateInput = document.getElementById('dateInput').value;
+            if (dateInput) {
+                const date = new Date(dateInput);
+                const options = { year: 'numeric', month: 'long', day: 'numeric', weekday: 'short' };
+                document.getElementById('dateDisplay').textContent = date.toLocaleDateString('ja-JP', options);
+            }
+        }
+
+        // 勤務時間計算
+        function calculateWorkHours() {
+            const startTime = document.getElementById('startTime').value;
+            const endTime = document.getElementById('endTime').value;
+            
+            if (startTime && endTime) {
+                const start = new Date(`2000-01-01 ${startTime}`);
+                const end = new Date(`2000-01-01 ${endTime}`);
+                
+                let diff = end - start;
+                
+                // 終了時刻が開始時刻より前の場合（日をまたぐ場合）
+                if (diff < 0) {
+                    diff += 24 * 60 * 60 * 1000;
+                }
+                
+                const hours = Math.floor(diff / (1000 * 60 * 60));
+                const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+                
+                document.getElementById('workHoursText').textContent = `${hours}時間${minutes}分`;
+                document.getElementById('workHoursDisplay').style.display = 'block';
+            } else {
+                document.getElementById('workHoursDisplay').style.display = 'none';
+            }
+        }
+
+        // キャスト追加
+        function addCast() {
+            castCount++;
+            const castList = document.getElementById('castList');
+            
+            if (castList.querySelector('.empty-state')) {
+                castList.innerHTML = '';
+            }
+
+            const castEntry = document.createElement('div');
+            castEntry.className = 'cast-entry';
+            castEntry.id = `cast-${castCount}`;
+            castEntry.innerHTML = `
+                <div class="cast-header">
+                    <div class="cast-number">${castCount}</div>
+                    <button class="remove-btn" onclick="removeCast(${castCount})">削除</button>
+                </div>
+                <div class="cast-inputs">
+                    <input type="text" placeholder="キャスト名 *必須" class="cast-name small-input" required>
+                    <div class="cast-input-row">
+                        <input type="number" placeholder="回収金額" class="cast-collection small-input" oninput="calculateTotals()">
+                        <input type="number" placeholder="支給金額" class="cast-payment small-input" oninput="calculateTotals()">
+                    </div>
+                </div>
+            `;
+            
+            castList.appendChild(castEntry);
+            calculateTotals();
+        }
+
+        // キャスト削除
+        function removeCast(id) {
+            const castEntry = document.getElementById(`cast-${id}`);
+            castEntry.remove();
+            
+            const castList = document.getElementById('castList');
+            if (castList.children.length === 0) {
+                castList.innerHTML = '<div class="empty-state">キャストを追加してください</div>';
+                document.getElementById('totalSection').style.display = 'none';
+            }
+            
+            calculateTotals();
+        }
+
+        // 経費追加
+        function addExpense() {
+            expenseCount++;
+            const expensesList = document.getElementById('expensesList');
+            
+            if (expensesList.querySelector('.empty-state')) {
+                expensesList.innerHTML = '';
+            }
+
+            const expenseEntry = document.createElement('div');
+            expenseEntry.className = 'cast-entry';
+            expenseEntry.id = `expense-${expenseCount}`;
+            expenseEntry.innerHTML = `
+                <div class="cast-header">
+                    <div class="cast-number">${expenseCount}</div>
+                    <button class="remove-btn" onclick="removeExpense(${expenseCount})">削除</button>
+                </div>
+                <div class="cast-inputs">
+                    <input type="text" placeholder="使用用途" class="expense-purpose small-input">
+                    <input type="number" placeholder="金額" class="expense-amount small-input" oninput="calculateExpensesTotals()">
+                </div>
+            `;
+            
+            expensesList.appendChild(expenseEntry);
+            calculateExpensesTotals();
+        }
+
+        // 経費削除
+        function removeExpense(id) {
+            const expenseEntry = document.getElementById(`expense-${id}`);
+            expenseEntry.remove();
+            
+            const expensesList = document.getElementById('expensesList');
+            if (expensesList.children.length === 0) {
+                expensesList.innerHTML = '<div class="empty-state">経費を追加してください</div>';
+                document.getElementById('expensesTotalSection').style.display = 'none';
+            }
+            
+            calculateExpensesTotals();
+        }
+
+        // 合計計算
+        function calculateTotals() {
+            const castEntries = document.querySelectorAll('.cast-entry');
+            let totalCollection = 0;
+            let totalPayment = 0;
+
+            castEntries.forEach(entry => {
+                const collection = parseFloat(entry.querySelector('.cast-collection').value) || 0;
+                const payment = parseFloat(entry.querySelector('.cast-payment').value) || 0;
+                totalCollection += collection;
+                totalPayment += payment;
+            });
+
+            const difference = totalCollection - totalPayment;
+
+            document.getElementById('totalCollection').textContent = `¥${totalCollection.toLocaleString()}`;
+            document.getElementById('totalPayment').textContent = `¥${totalPayment.toLocaleString()}`;
+            document.getElementById('totalDifference').textContent = `¥${difference.toLocaleString()}`;
+
+            if (castEntries.length > 0) {
+                document.getElementById('totalSection').style.display = 'block';
+            }
+        }
+
+        // 経費合計計算
+        function calculateExpensesTotals() {
+            const expenseEntries = document.querySelectorAll('#expensesList .cast-entry');
+            let totalExpenses = 0;
+
+            expenseEntries.forEach(entry => {
+                const amount = parseFloat(entry.querySelector('.expense-amount').value) || 0;
+                totalExpenses += amount;
+            });
+
+            document.getElementById('totalExpenses').textContent = `¥${totalExpenses.toLocaleString()}`;
+
+            if (expenseEntries.length > 0) {
+                document.getElementById('expensesTotalSection').style.display = 'block';
+            }
+        }
+
+        // LINEにコピー
+        function copyToClipboard() {
+            const date = document.getElementById('dateInput').value;
+            const manager = document.getElementById('managerName').value;
+            const startTime = document.getElementById('startTime').value;
+            const endTime = document.getElementById('endTime').value;
+            const distance = document.getElementById('distance').value;
+            const castEntries = document.querySelectorAll('#castList .cast-entry');
+            const expenseEntries = document.querySelectorAll('#expensesList .cast-entry');
+
+            let text = '━━━━━━━━━━━━━━━━\n';
+            text += '📊 業務報告\n';
+            text += '━━━━━━━━━━━━━━━━\n\n';
+
+            if (date) {
+                const dateObj = new Date(date);
+                text += `📅 日付: ${dateObj.toLocaleDateString('ja-JP', { year: 'numeric', month: 'long', day: 'numeric' })}\n`;
+            }
+            if (manager) {
+                text += `👤 担当: ${manager}\n`;
+            }
+            if (startTime || endTime) {
+                text += `⏰ 勤務時間: ${startTime || '--:--'} 〜 ${endTime || '--:--'}`;
+                
+                // 合計勤務時間を追加
+                if (startTime && endTime) {
+                    const workHours = document.getElementById('workHoursText').textContent;
+                    text += ` (${workHours})`;
+                }
+                text += '\n';
+            }
+            text += '\n';
+
+            if (castEntries.length > 0) {
+                text += '💰 キャスト情報\n';
+                text += '━━━━━━━━━━━━━━━━\n';
+                
+                castEntries.forEach((entry, index) => {
+                    const name = entry.querySelector('.cast-name').value;
+                    const collection = parseFloat(entry.querySelector('.cast-collection').value) || 0;
+                    const payment = parseFloat(entry.querySelector('.cast-payment').value) || 0;
+                    
+                    if (name) {
+                        text += `${index + 1}. ${name}\n`;
+                        text += `   回収: ¥${collection.toLocaleString()}\n`;
+                        text += `   支給: ¥${payment.toLocaleString()}\n`;
+                        text += '\n';
+                    }
+                });
+
+                const totalCollection = parseFloat(document.getElementById('totalCollection').textContent.replace(/[¥,]/g, ''));
+                const totalPayment = parseFloat(document.getElementById('totalPayment').textContent.replace(/[¥,]/g, ''));
+                const difference = totalCollection - totalPayment;
+
+                text += '【合計】\n';
+                text += `回収合計: ¥${totalCollection.toLocaleString()}\n`;
+                text += `支給合計: ¥${totalPayment.toLocaleString()}\n`;
+                text += `差額: ¥${difference.toLocaleString()}\n\n`;
+            }
+
+            if (distance || expenseEntries.length > 0) {
+                text += '🚗 その他情報\n';
+                text += '━━━━━━━━━━━━━━━━\n';
+                if (distance) {
+                    text += `走行距離: ${distance}km\n\n`;
+                }
+                
+                if (expenseEntries.length > 0) {
+                    text += '💸 経費明細\n';
+                    expenseEntries.forEach((entry, index) => {
+                        const purpose = entry.querySelector('.expense-purpose').value;
+                        const amount = parseFloat(entry.querySelector('.expense-amount').value) || 0;
+                        
+                        if (purpose || amount > 0) {
+                            text += `${index + 1}. ${purpose || '(用途未記入)'}: ¥${amount.toLocaleString()}\n`;
+                        }
+                    });
+                    
+                    const totalExpenses = parseFloat(document.getElementById('totalExpenses').textContent.replace(/[¥,]/g, ''));
+                    text += `\n経費合計: ¥${totalExpenses.toLocaleString()}\n`;
+                }
+                text += '\n';
+            }
+
+            text += '━━━━━━━━━━━━━━━━';
+
+            // クリップボードにコピー
+            navigator.clipboard.writeText(text).then(() => {
+                showToast();
+            }).catch(err => {
+                // フォールバック
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+                showToast();
+            });
+        }
+
+        function showToast() {
+            const toast = document.getElementById('toast');
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2000);
+        }
+
+        function showToastMessage(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+                toast.textContent = 'コピーしました！';
+            }, 2000);
+        }
+
+        // データ保存
+        function saveData() {
+            const data = {
+                date: document.getElementById('dateInput').value,
+                manager: document.getElementById('managerName').value,
+                startTime: document.getElementById('startTime').value,
+                endTime: document.getElementById('endTime').value,
+                distance: document.getElementById('distance').value,
+                casts: [],
+                expenses: []
+            };
+
+            // キャスト情報を保存
+            const castEntries = document.querySelectorAll('#castList .cast-entry');
+            castEntries.forEach(entry => {
+                const name = entry.querySelector('.cast-name').value;
+                const collection = entry.querySelector('.cast-collection').value;
+                const payment = entry.querySelector('.cast-payment').value;
+                if (name || collection || payment) {
+                    data.casts.push({ name, collection, payment });
+                }
+            });
+
+            // 経費情報を保存
+            const expenseEntries = document.querySelectorAll('#expensesList .cast-entry');
+            expenseEntries.forEach(entry => {
+                const purpose = entry.querySelector('.expense-purpose').value;
+                const amount = entry.querySelector('.expense-amount').value;
+                if (purpose || amount) {
+                    data.expenses.push({ purpose, amount });
+                }
+            });
+
+            // LocalStorageに保存
+            localStorage.setItem('castManagerData', JSON.stringify(data));
+            showToastMessage('保存しました！');
+        }
+
+        // データ読込
+        function loadData() {
+            const savedData = localStorage.getItem('castManagerData');
+            if (!savedData) {
+                showToastMessage('保存データがありません');
+                return;
+            }
+
+            const data = JSON.parse(savedData);
+
+            // 基本情報を復元
+            document.getElementById('dateInput').value = data.date || '';
+            document.getElementById('managerName').value = data.manager || '';
+            document.getElementById('startTime').value = data.startTime || '';
+            document.getElementById('endTime').value = data.endTime || '';
+            document.getElementById('distance').value = data.distance || '';
+            updateDateDisplay();
+            calculateWorkHours();
+
+            // キャスト情報を復元
+            const castList = document.getElementById('castList');
+            castList.innerHTML = '';
+            castCount = 0;
+            
+            if (data.casts && data.casts.length > 0) {
+                data.casts.forEach(cast => {
+                    castCount++;
+                    const castEntry = document.createElement('div');
+                    castEntry.className = 'cast-entry';
+                    castEntry.id = `cast-${castCount}`;
+                    castEntry.innerHTML = `
+                        <div class="cast-header">
+                            <div class="cast-number">${castCount}</div>
+                            <button class="remove-btn" onclick="removeCast(${castCount})">削除</button>
+                        </div>
+                        <div class="cast-inputs">
+                            <input type="text" placeholder="キャスト名 *必須" class="cast-name small-input" value="${cast.name || ''}" required>
+                            <div class="cast-input-row">
+                                <input type="number" placeholder="回収金額" class="cast-collection small-input" value="${cast.collection || ''}" oninput="calculateTotals()">
+                                <input type="number" placeholder="支給金額" class="cast-payment small-input" value="${cast.payment || ''}" oninput="calculateTotals()">
+                            </div>
+                        </div>
+                    `;
+                    castList.appendChild(castEntry);
+                });
+            } else {
+                castList.innerHTML = '<div class="empty-state">キャストを追加してください</div>';
+            }
+
+            // 経費情報を復元
+            const expensesList = document.getElementById('expensesList');
+            expensesList.innerHTML = '';
+            expenseCount = 0;
+            
+            if (data.expenses && data.expenses.length > 0) {
+                data.expenses.forEach(expense => {
+                    expenseCount++;
+                    const expenseEntry = document.createElement('div');
+                    expenseEntry.className = 'cast-entry';
+                    expenseEntry.id = `expense-${expenseCount}`;
+                    expenseEntry.innerHTML = `
+                        <div class="cast-header">
+                            <div class="cast-number">${expenseCount}</div>
+                            <button class="remove-btn" onclick="removeExpense(${expenseCount})">削除</button>
+                        </div>
+                        <div class="cast-inputs">
+                            <input type="text" placeholder="使用用途" class="expense-purpose small-input" value="${expense.purpose || ''}">
+                            <input type="number" placeholder="金額" class="expense-amount small-input" value="${expense.amount || ''}" oninput="calculateExpensesTotals()">
+                        </div>
+                    `;
+                    expensesList.appendChild(expenseEntry);
+                });
+            } else {
+                expensesList.innerHTML = '<div class="empty-state">経費を追加してください</div>';
+            }
+
+            calculateTotals();
+            calculateExpensesTotals();
+            showToastMessage('データを読み込みました！');
+        }
+
+        // データクリア
+        function clearData() {
+            if (confirm('入力中のデータを全てクリアしますか？')) {
+                document.getElementById('dateInput').value = '';
+                document.getElementById('managerName').value = '';
+                document.getElementById('startTime').value = '';
+                document.getElementById('endTime').value = '';
+                document.getElementById('distance').value = '';
+                
+                document.getElementById('castList').innerHTML = '<div class="empty-state">キャストを追加してください</div>';
+                document.getElementById('expensesList').innerHTML = '<div class="empty-state">経費を追加してください</div>';
+                
+                document.getElementById('totalSection').style.display = 'none';
+                document.getElementById('expensesTotalSection').style.display = 'none';
+                
+                castCount = 0;
+                expenseCount = 0;
+                
+                initDate();
+                showToastMessage('データをクリアしました');
+            }
+        }
+
+        // 初期化
+        document.addEventListener('DOMContentLoaded', () => {
+            initDate();
+            document.getElementById('dateInput').addEventListener('change', updateDateDisplay);
+        });
+    </script>
+</body>
+</html>
